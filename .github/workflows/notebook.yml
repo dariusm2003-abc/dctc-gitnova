@@ -1,0 +1,38 @@
+name: Notebook reproductibil
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "notebooks/analiza.ipynb"
+      - "data/**"
+      - ".github/workflows/notebook.yml"
+  push:
+    branches: [main]
+    paths:
+      - "notebooks/analiza.ipynb"
+      - "data/**"
+      - ".github/workflows/notebook.yml"
+
+jobs:
+  reproducibility:
+    name: Notebook reproductibil
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Install notebook dependencies
+        run: |
+          uv venv --clear
+          uv pip install pandas numpy matplotlib nbconvert ipykernel
+
+      - name: Execute team notebook
+        run: jupyter nbconvert --to notebook --execute notebooks/analiza.ipynb --output /tmp/analiza-executed.ipynb --ExecutePreprocessor.timeout=600
