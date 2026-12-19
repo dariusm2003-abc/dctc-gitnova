@@ -30,7 +30,9 @@ jobs:
           python-version: "3.12"
 
       - name: Install notebook dependencies
-        run: uv pip install --system pandas numpy matplotlib nbconvert ipykernel
+        run: |
+          uv venv
+          uv pip install pandas numpy matplotlib nbconvert ipykernel
 
       - name: Execute team notebook
         run: jupyter nbconvert --to notebook --execute notebooks/analiza.ipynb --output /tmp/analiza-executed.ipynb --ExecutePreprocessor.timeout=600
