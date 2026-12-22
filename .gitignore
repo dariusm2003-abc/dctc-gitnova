@@ -34,3 +34,4 @@ htmlcov/
 nosetests.xml
 .tox
 .cache/
+*.egg-info/
