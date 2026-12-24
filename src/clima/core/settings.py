@@ -4,7 +4,8 @@ from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
-ENV_PATH = Path(__file__).resolve().parents[1] / ".env"
+ENV_PATH = Path(__file__).resolve().parents[3] / ".env"
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -15,9 +16,7 @@ class Settings(BaseSettings):
 
     # API KEY
     OPENAI_API_KEY: SecretStr | None = None
-    OPENROUTER_API_KEY: SecretStr | None = None
     GOOGLE_AI_API_KEY: SecretStr | None = None
-    ANTHROPIC_API_KEY: SecretStr | None = None
 
 
 class DatabaseSettings(BaseSettings):
