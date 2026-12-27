@@ -40,4 +40,4 @@ ENV PATH="/app/.venv/bin:$PATH"
 
 USER ${UID}:${GID}
 
-CMD ["uvicorn", "clima.api.main:app", "--reload", "--host", "0.0.0.0" ,"--port", "8000"]
+CMD ["uvicorn", "clima.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
