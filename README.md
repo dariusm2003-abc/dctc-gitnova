@@ -64,7 +64,7 @@ Ma voi ocupa de redactarea raportului final in Overleaf,organizarea informatiilo
 ---
 # Declaratie AI
 
-Maryna Ivan - Am folosit AI (Gemini si Qwen) pentru a intelege cerintele de la laborator in mod mai clar.
+Maryna Ivan - Am folosit AI (Gemini si Qwen) pentru a intelege cerintele de la laborator in mod mai clar. Mai am folosit AI pentru a genera `weather_metric_tools.py` < -- tools. Si pentru a face `git add` si `git commit`
 
 ---
 ## Livrabile
@@ -72,4 +72,4 @@ Maryna Ivan - Am folosit AI (Gemini si Qwen) pentru a intelege cerintele de la l
 | Livrabil | Link |
 |---|---|
 | T5 — Notebook-ul echipei | https://github.com/dariusm2003-abc/dctc-gitnova/blob/main/notebooks/analiza.ipynb |
-| T6 — Pagina proiectului | https://dariusm2003-abc.github.io/dctc-gitnova/ |
+| T6 — Pagina proiectului | https://github.com/dariusm2003-abc/dctc-gitnova
