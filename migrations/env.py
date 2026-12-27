@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from clima.core.settings import DatabaseSettings
 from clima.db.base import Base
-from clima.db.schemas import weather_data
+from clima.db.schemas import weather_data  # noqa: F401
 
 config = context.config
 if config.config_file_name is not None:
