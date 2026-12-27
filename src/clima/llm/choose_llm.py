@@ -3,9 +3,7 @@ from clima.llm.providers.google_ai.google_ai_prov import GoogleAIProvider
 from clima.llm.providers.openai.openai_prov import OpenAIProvider
 
 
-def choose_llm(
-    provider:PROVIDER
-) -> OpenAIProvider | GoogleAIProvider:
+def choose_llm(provider: PROVIDER) -> OpenAIProvider | GoogleAIProvider:
 
     if provider == "openai":
         return OpenAIProvider()

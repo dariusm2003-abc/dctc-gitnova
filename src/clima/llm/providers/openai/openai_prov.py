@@ -51,36 +51,45 @@ class OpenAIProvider(LLMProvider):
         for message in request.messages:
             if message.role == "tool":
                 api_messages.append(
-                    cast(ChatCompletionMessageParam, {
-                        "role": "tool",
-                        "tool_call_id": message.tool_call_id,
-                        "content": message.content or "",
-                    })
+                    cast(
+                        ChatCompletionMessageParam,
+                        {
+                            "role": "tool",
+                            "tool_call_id": message.tool_call_id,
+                            "content": message.content or "",
+                        },
+                    )
                 )
             elif message.tool_call:
                 api_messages.append(
-                    cast(ChatCompletionMessageParam, {
-                        "role": "assistant",
-                        "content": message.content,
-                        "tool_calls": [
-                            {
-                                "id": call.tool_call_id,
-                                "type": "function",
-                                "function": {
-                                    "name": call.name,
-                                    "arguments": json.dumps(call.args),
-                                },
-                            }
-                            for call in message.tool_call
-                        ],
-                    })
+                    cast(
+                        ChatCompletionMessageParam,
+                        {
+                            "role": "assistant",
+                            "content": message.content,
+                            "tool_calls": [
+                                {
+                                    "id": call.tool_call_id,
+                                    "type": "function",
+                                    "function": {
+                                        "name": call.name,
+                                        "arguments": json.dumps(call.args),
+                                    },
+                                }
+                                for call in message.tool_call
+                            ],
+                        },
+                    )
                 )
             else:
                 api_messages.append(
-                    cast(ChatCompletionMessageParam, {
-                        "role": message.role,
-                        "content": message.content or "",
-                    })
+                    cast(
+                        ChatCompletionMessageParam,
+                        {
+                            "role": message.role,
+                            "content": message.content or "",
+                        },
+                    )
                 )
 
         response = await self.client.chat.completions.create(
@@ -88,18 +97,24 @@ class OpenAIProvider(LLMProvider):
             messages=api_messages,
             max_tokens=request.max_tokens if request.max_tokens is not None else omit,
             tools=[
-                cast(ChatCompletionToolUnionParam, {
-                    "type": "function",
-                    "function": {
-                        "name": tool.name,
-                        "description": tool.description,
-                        "parameters": tool.parameters,
+                cast(
+                    ChatCompletionToolUnionParam,
+                    {
+                        "type": "function",
+                        "function": {
+                            "name": tool.name,
+                            "description": tool.description,
+                            "parameters": tool.parameters,
+                        },
                     },
-                })
+                )
                 for tool in request.tools
-            ] if request.tools is not None else omit,
+            ]
+            if request.tools is not None
+            else omit,
             tool_choice=cast(ChatCompletionToolChoiceOptionParam, request.tool_choice)
-            if request.tool_choice is not None else omit,
+            if request.tool_choice is not None
+            else omit,
         )
 
         choice = response.choices[0]
@@ -120,7 +135,9 @@ class OpenAIProvider(LLMProvider):
             if (function_call := getattr(call, "function", None)) is not None
         )
         if not tool_calls and choice.message.content is None:
-            raise EmptyResponseError(f"No content; finish_reason={choice.finish_reason}")
+            raise EmptyResponseError(
+                f"No content; finish_reason={choice.finish_reason}"
+            )
 
         return Messages(
             role="assistant",
@@ -142,7 +159,7 @@ class OpenAIProvider(LLMProvider):
             messages=[
                 cast(
                     ChatCompletionMessageParam,
-                    {"role": "system", "content": system_instruction}
+                    {"role": "system", "content": system_instruction},
                 ),
                 *[
                     cast(
@@ -161,27 +178,23 @@ class OpenAIProvider(LLMProvider):
                         "function": {
                             "name": tool.name,
                             "description": tool.description,
-                            "parameters": tool.parameters
-                        }
-                    }
+                            "parameters": tool.parameters,
+                        },
+                    },
                 )
                 for tool in request.tools
             ]
             if request.tools is not None
             else omit,
-            tool_choice=cast(
-                ChatCompletionToolChoiceOptionParam,
-                request.tool_choice
-            )
+            tool_choice=cast(ChatCompletionToolChoiceOptionParam, request.tool_choice)
             if request.tool_choice is not None
             else omit,
             response_format=cast(
                 ResponseFormatJSONSchema,
-                transform_resp_schema(resp_schema=request.response_schema)
+                transform_resp_schema(resp_schema=request.response_schema),
             )
             if request.response_schema is not None
             else omit,
-            
         )
 
         choice = response.choices[0]
@@ -193,6 +206,8 @@ class OpenAIProvider(LLMProvider):
         if choice.message.refusal:
             raise ModelRefusedError(choice.message.refusal)
         if choice.message.content is None:
-            raise EmptyResponseError(f"No content; finish_reason={choice.finish_reason}")
+            raise EmptyResponseError(
+                f"No content; finish_reason={choice.finish_reason}"
+            )
 
         return output_type.model_validate_json(choice.message.content)

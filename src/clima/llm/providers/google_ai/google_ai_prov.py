@@ -1,6 +1,7 @@
 import json
 import os
 from typing import cast
+from uuid import uuid4
 
 from google import genai
 from pydantic import BaseModel
@@ -14,9 +15,7 @@ from clima.llm.base import (
     Messages,
     ResponseTruncatedError,
     ToolCall,
-    Messages
 )
-from uuid import uuid4
 
 settings = Settings()
 
@@ -45,10 +44,12 @@ class GoogleAIProvider(LLMProvider):
         self.client = client
 
     async def complete(self, request: LLMRequest) -> Messages:
-        system_content = [msg.content or "" for msg in request.messages if msg.role == "system"]
-        system_instruction = "\n\n".join(
-            content for content in system_content if content
-        ) or None
+        system_content = [
+            msg.content or "" for msg in request.messages if msg.role == "system"
+        ]
+        system_instruction = (
+            "\n\n".join(content for content in system_content if content) or None
+        )
 
         call_names: dict[str, str] = {}
         for message in request.messages:
@@ -62,23 +63,27 @@ class GoogleAIProvider(LLMProvider):
                 continue
 
             if message.role == "user":
-                contents.append(genai.types.Content(
-                    role="user",
-                    parts=[genai.types.Part(text=message.content or "")],
-                ))
+                contents.append(
+                    genai.types.Content(
+                        role="user",
+                        parts=[genai.types.Part(text=message.content or "")],
+                    )
+                )
             elif message.role == "assistant":
                 parts: list[genai.types.Part] = []
                 if message.content:
                     parts.append(genai.types.Part(text=message.content))
                 for call in message.tool_call:
-                    parts.append(genai.types.Part(
-                        function_call=genai.types.FunctionCall(
-                            id=call.tool_call_id,
-                            name=call.name,
-                            args=call.args,
-                        ),
-                        thought_signature=call.thought_signature,
-                    ))
+                    parts.append(
+                        genai.types.Part(
+                            function_call=genai.types.FunctionCall(
+                                id=call.tool_call_id,
+                                name=call.name,
+                                args=call.args,
+                            ),
+                            thought_signature=call.thought_signature,
+                        )
+                    )
                 if parts:
                     contents.append(genai.types.Content(role="model", parts=parts))
             elif message.role == "tool":
@@ -89,16 +94,20 @@ class GoogleAIProvider(LLMProvider):
                     response_payload = {"result": message.content or ""}
                 if not isinstance(response_payload, dict):
                     response_payload = {"result": response_payload}
-                contents.append(genai.types.Content(
-                    role="user",
-                    parts=[genai.types.Part(
-                        function_response=genai.types.FunctionResponse(
-                            id=message.tool_call_id,
-                            name=name,
-                            response=response_payload,
-                        )
-                    )],
-                ))
+                contents.append(
+                    genai.types.Content(
+                        role="user",
+                        parts=[
+                            genai.types.Part(
+                                function_response=genai.types.FunctionResponse(
+                                    id=message.tool_call_id,
+                                    name=name,
+                                    response=response_payload,
+                                )
+                            )
+                        ],
+                    )
+                )
 
         try:
             response = await self.client.aio.models.generate_content(
@@ -113,12 +122,16 @@ class GoogleAIProvider(LLMProvider):
                                 genai.types.FunctionDeclaration(
                                     name=tool.name,
                                     description=tool.description,
-                                    parameters=cast(genai.types.Schema, tool.parameters),
+                                    parameters=cast(
+                                        genai.types.Schema, tool.parameters
+                                    ),
                                 )
                                 for tool in request.tools
                             ]
                         )
-                    ] if request.tools else None,
+                    ]
+                    if request.tools
+                    else None,
                     automatic_function_calling=genai.types.AutomaticFunctionCallingConfig(
                         disable=True,
                     ),
@@ -132,7 +145,7 @@ class GoogleAIProvider(LLMProvider):
 
         if not response.candidates:
             raise EmptyResponseError("No candidates returned")
-        
+
         candidate = response.candidates[0]
 
         if candidate.finish_reason == genai.types.FinishReason.MAX_TOKENS:
@@ -151,16 +164,20 @@ class GoogleAIProvider(LLMProvider):
                     text_parts.append(part_text)
                 function_call = getattr(part, "function_call", None)
                 if function_call is not None:
-                    tool_calls.append(ToolCall(
-                        id=f"call_{uuid4().hex}",
-                        name=function_call.name,
-                        args=dict(function_call.args or {}),
-                        thought_signature=getattr(part, "thought_signature", None),
-                    ))
+                    tool_calls.append(
+                        ToolCall(
+                            id=f"call_{uuid4().hex}",
+                            name=function_call.name,
+                            args=dict(function_call.args or {}),
+                            thought_signature=getattr(part, "thought_signature", None),
+                        )
+                    )
 
         content = "".join(text_parts) or None
         if content is None and not tool_calls:
-            raise EmptyResponseError(f"No content; finish_reason={candidate.finish_reason}")
+            raise EmptyResponseError(
+                f"No content; finish_reason={candidate.finish_reason}"
+            )
 
         return Messages(
             role="assistant",
@@ -173,7 +190,9 @@ class GoogleAIProvider(LLMProvider):
     ) -> T:
 
         user_content = [msg.content for msg in request.messages if msg.role == "user"]
-        system_content = [msg.content for msg in request.messages if msg.role == "system"]
+        system_content = [
+            msg.content for msg in request.messages if msg.role == "system"
+        ]
 
         response = await self.client.aio.models.generate_content(
             model=request.model,
@@ -181,15 +200,14 @@ class GoogleAIProvider(LLMProvider):
             config=genai.types.GenerateContentConfig(
                 system_instruction=system_content,
                 max_output_tokens=request.max_tokens,
-                tools=[genai.types.Tool(
-                    function_declarations=[
-                        genai.types.FunctionDeclaration(
-                            **tool.model_dump()
-                        )
-                        for tool in request.tools
-                    ],
-                    code_execution=genai.types.ToolCodeExecution()
-                )
+                tools=[
+                    genai.types.Tool(
+                        function_declarations=[
+                            genai.types.FunctionDeclaration(**tool.model_dump())
+                            for tool in request.tools
+                        ],
+                        code_execution=genai.types.ToolCodeExecution(),
+                    )
                 ]
                 if request.tools is not None
                 else None,
@@ -197,8 +215,8 @@ class GoogleAIProvider(LLMProvider):
                 response_schema=request.response_schema,
                 automatic_function_calling=genai.types.AutomaticFunctionCallingConfig(
                     maximum_remote_calls=request.max_tool_choice
-                )
-            )
+                ),
+            ),
         )
 
         if not response.candidates:
@@ -214,8 +232,7 @@ class GoogleAIProvider(LLMProvider):
             raise EmptyResponseError(f"finish_reason={reason}")
 
         text = "".join(
-            p.text for p in candidate.content.parts
-            if p.text and not p.thought
+            p.text for p in candidate.content.parts if p.text and not p.thought
         )
 
         return output_type.model_validate_json(text)

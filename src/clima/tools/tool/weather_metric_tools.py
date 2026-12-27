@@ -19,6 +19,7 @@ DEFAULT_HOURLY_LIMIT = 500
 ToolResult = dict[str, Any]
 AggregateFunction = Callable[[Any], Any]
 
+
 def _validate_range(start: date | datetime, end: date | datetime) -> None:
     """Reject inverted date/time ranges before querying PostgreSQL."""
     if start > end:
@@ -58,16 +59,13 @@ async def _daily_aggregate(
 ) -> ToolResult:
     _validate_range(start_date, end_date)
 
-    statement = (
-        select(
-            aggregate(column),
-            func.count(column),
-            func.count(WeatherRecord.day),
-        )
-        .where(
-            WeatherRecord.day >= start_date,
-            WeatherRecord.day <= end_date,
-        )
+    statement = select(
+        aggregate(column),
+        func.count(column),
+        func.count(WeatherRecord.day),
+    ).where(
+        WeatherRecord.day >= start_date,
+        WeatherRecord.day <= end_date,
     )
 
     async with AsyncSessionLocal() as session:
@@ -104,16 +102,13 @@ async def _hourly_aggregate(
     end_time = _to_database_local_time(end_time)
     _validate_range(start_time, end_time)
 
-    statement = (
-        select(
-            aggregate(column),
-            func.count(column),
-            func.count(WeatherRecordHourly.hour),
-        )
-        .where(
-            WeatherRecordHourly.hour >= start_time,
-            WeatherRecordHourly.hour <= end_time,
-        )
+    statement = select(
+        aggregate(column),
+        func.count(column),
+        func.count(WeatherRecordHourly.hour),
+    ).where(
+        WeatherRecordHourly.hour >= start_time,
+        WeatherRecordHourly.hour <= end_time,
     )
 
     async with AsyncSessionLocal() as session:
@@ -355,6 +350,7 @@ async def get_hourly_weather_signals(
             "rain": "mm",
         },
     }
+
 
 WEATHER_SIGNAL_TOOLS = (
     mean_relative_humidity,

@@ -37,8 +37,4 @@ async def execute_tool(call: ToolCall):
 
     content = json.dumps(result, default=str)
 
-    return Messages.tool(
-        call=call,
-        content=content
-    )
-
+    return Messages.tool(call=call, content=content)

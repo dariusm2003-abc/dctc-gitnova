@@ -53,9 +53,7 @@ def make_temperature_tools(session_factory: async_sessionmaker[AsyncSession]):
     # --- Daily tools ---
 
     @tool
-    async def mean_temperature(
-        start_date: date, end_date: date
-    ) -> TemperatureOutput:
+    async def mean_temperature(start_date: date, end_date: date) -> TemperatureOutput:
         """Calculates the mean of daily mean temperatures from start_date to end_date (inclusive, YYYY-MM-DD)."""
         stmt = select(func.avg(WeatherRecord.temperature_mean_d)).where(
             WeatherRecord.day.between(start_date, end_date)
@@ -69,9 +67,7 @@ def make_temperature_tools(session_factory: async_sessionmaker[AsyncSession]):
         )
 
     @tool
-    async def max_temperature(
-        start_date: date, end_date: date
-    ) -> TemperatureOutput:
+    async def max_temperature(start_date: date, end_date: date) -> TemperatureOutput:
         """Calculates the maximum daily mean temperature from start_date to end_date (inclusive, YYYY-MM-DD)."""
         stmt = select(func.max(WeatherRecord.temperature_mean_d)).where(
             WeatherRecord.day.between(start_date, end_date)
@@ -85,9 +81,7 @@ def make_temperature_tools(session_factory: async_sessionmaker[AsyncSession]):
         )
 
     @tool
-    async def min_temperature(
-        start_date: date, end_date: date
-    ) -> TemperatureOutput:
+    async def min_temperature(start_date: date, end_date: date) -> TemperatureOutput:
         """Calculates the minimum daily mean temperature from start_date to end_date (inclusive, YYYY-MM-DD)."""
         stmt = select(func.min(WeatherRecord.temperature_mean_d)).where(
             WeatherRecord.day.between(start_date, end_date)
@@ -104,9 +98,7 @@ def make_temperature_tools(session_factory: async_sessionmaker[AsyncSession]):
     async def tropical_days(start_date: date, end_date: date) -> TemperatureOutput:
         """Counts days with daily mean temperature >= 30°C from start_date to end_date (inclusive, YYYY-MM-DD)."""
         stmt = select(
-            func.count(WeatherRecord.day).filter(
-                WeatherRecord.temperature_mean_d >= 30
-            )
+            func.count(WeatherRecord.day).filter(WeatherRecord.temperature_mean_d >= 30)
         ).where(WeatherRecord.day.between(start_date, end_date))
         return _output(
             await _run_count(stmt),
@@ -121,9 +113,7 @@ def make_temperature_tools(session_factory: async_sessionmaker[AsyncSession]):
     async def winter_days(start_date: date, end_date: date) -> TemperatureOutput:
         """Counts days with daily mean temperature <= 0°C from start_date to end_date (inclusive, YYYY-MM-DD)."""
         stmt = select(
-            func.count(WeatherRecord.day).filter(
-                WeatherRecord.temperature_mean_d <= 0
-            )
+            func.count(WeatherRecord.day).filter(WeatherRecord.temperature_mean_d <= 0)
         ).where(WeatherRecord.day.between(start_date, end_date))
         return _output(
             await _run_count(stmt),
@@ -257,5 +247,6 @@ def make_temperature_tools(session_factory: async_sessionmaker[AsyncSession]):
             "hours",
             DaysOutput,
         )
+
 
 make_temperature_tools(AsyncSessionLocal)

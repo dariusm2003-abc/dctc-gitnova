@@ -15,6 +15,7 @@ class WeatherRecord(Base):
     dew_point_mean_d: Mapped[float | None] = mapped_column(Float, nullable=True)
     rain_sum_d: Mapped[float | None] = mapped_column(Float, nullable=True)
 
+
 class WeatherRecordHourly(Base):
     __tablename__ = "weather_records_hourly"
 

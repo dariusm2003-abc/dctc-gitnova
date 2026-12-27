@@ -47,11 +47,14 @@ ToolName = Literal[
 
 _VALID_TOOL_NAMES = frozenset(get_args(ToolName))
 
+
 def _is_tool_name(name: str) -> TypeGuard[ToolName]:
     return name in _VALID_TOOL_NAMES
 
+
 class HumanRequest(BaseModel):
     question: str
+
 
 class AIResponse(BaseModel):
     answer: str | None

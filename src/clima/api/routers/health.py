@@ -1,4 +1,5 @@
 from fastapi import APIRouter
+
 from clima.api.schemas.health import HealthOutput
 
 router = APIRouter(prefix="/healthz", tags=["Healthcheck"])

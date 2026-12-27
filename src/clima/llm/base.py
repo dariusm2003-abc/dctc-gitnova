@@ -6,10 +6,12 @@ ROLES = Literal["user", "system", "assistant", "tool"]
 PROVIDER = Literal["openai", "google_ai"]
 TOOL_CHOICE = Literal["auto", "required", "none"]
 
+
 class ToolSpec(BaseModel):
     name: str
     description: str | None = None
     parameters: dict[str, Any]
+
 
 class ToolCall(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
@@ -19,6 +21,7 @@ class ToolCall(BaseModel):
     args: dict[str, Any]
     thought_signature: bytes | None = None
 
+
 class Messages(BaseModel):
     role: ROLES
     content: str | None = None
@@ -27,26 +30,18 @@ class Messages(BaseModel):
 
     @model_validator(mode="after")
     def validate_message(self) -> "Messages":
-        
+
         if self.role == "tool":
             if not self.tool_call_id:
-                raise ValueError(
-                    "Tool messages require a tool_call_id"
-                )
+                raise ValueError("Tool messages require a tool_call_id")
             if self.content is None:
-                raise ValueError(
-                    "Tool messages require content"
-                )
+                raise ValueError("Tool messages require content")
 
         elif self.tool_call_id is not None:
-            raise ValueError(
-                "Only tool messages can have tool_call_id"
-            )
+            raise ValueError("Only tool messages can have tool_call_id")
 
         if self.role != "assistant" and self.tool_call:
-            raise ValueError(
-                "Only assistant messages can have `tool_call`"
-            )
+            raise ValueError("Only assistant messages can have `tool_call`")
         return self
 
     @classmethod
@@ -70,31 +65,32 @@ class LLMRequest(BaseModel):
 
 class LLMError(Exception): ...
 
+
 class ResponseTruncatedError(LLMError): ...
+
+
 class ContentFilteredError(LLMError): ...
+
+
 class ModelRefusedError(LLMError):
     def __init__(self, refusal: str):
         super().__init__(refusal)
         self.refusal = refusal
+
+
 class EmptyResponseError(LLMError): ...
+
 
 class ModelResponse(BaseModel):
     model_message: str
     reason_of_model: str
 
-class LLMProvider(Protocol):
 
-    async def complete(
-        self,
-        request: LLMRequest
-    ) -> Messages:
-        ...
+class LLMProvider(Protocol):
+    async def complete(self, request: LLMRequest) -> Messages: ...
 
     async def generate[T: BaseModel](
         self,
         request: LLMRequest,
         output_type: type[T],
-    ) -> T:
-        ...
-
-   
+    ) -> T: ...

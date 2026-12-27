@@ -26,9 +26,7 @@ def _build_parameters_schema(func: Callable) -> dict[str, Any]:
         if param_name in {"self", "cls"}:
             continue
         annotation = hints.get(param_name, str)
-        properties[param_name] = dict(
-            _JSON_TYPES.get(annotation, {"type": "string"})
-        )
+        properties[param_name] = dict(_JSON_TYPES.get(annotation, {"type": "string"}))
         if param.default is inspect.Parameter.empty:
             required.append(param_name)
 

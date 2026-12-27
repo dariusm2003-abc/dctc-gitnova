@@ -1,3 +1,6 @@
+from datetime import date
+
+from clima.api.schemas.query import AIResponse, ToolName, _is_tool_name
 from clima.llm.base import PROVIDER, LLMRequest, Messages
 from clima.llm.choose_llm import choose_llm
 from clima.llm.prompts.weather_agent_prompt import AME_SYSTEM_PROMPT
@@ -5,8 +8,6 @@ from clima.runtime.run_tools import run_with_tools
 from clima.tools import load_tools
 from clima.tools.registry import get_tool_spec
 from clima.workflows.state import AgentState
-from clima.api.schemas.query import AIResponse, ToolName, _is_tool_name
-from datetime import date
 
 
 async def ame(state: AgentState) -> dict:
@@ -42,7 +43,7 @@ async def ame(state: AgentState) -> dict:
             tool_used.append(name)
         else:
             raise ValueError(f"Unknown tool name: {name}")
-        
+
     start_date = [
         str(call.args["start_date"])
         for call in executed_calls
@@ -60,6 +61,6 @@ async def ame(state: AgentState) -> dict:
             answer=response.content or "",
             start_date=date.fromisoformat(min(start_date)) if start_date else None,
             end_date=date.fromisoformat(max(end_date)) if end_date else None,
-            tools_used=tool_used
+            tools_used=tool_used,
         )
-        }
+    }
