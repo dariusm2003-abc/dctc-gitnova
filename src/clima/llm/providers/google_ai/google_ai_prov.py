@@ -16,6 +16,7 @@ from clima.llm.base import (
     ToolCall,
     Messages
 )
+from uuid import uuid4
 
 settings = Settings()
 
@@ -99,29 +100,35 @@ class GoogleAIProvider(LLMProvider):
                     )],
                 ))
 
-        response = await self.client.aio.models.generate_content(
-            model=request.model,
-            contents=contents,
-            config=genai.types.GenerateContentConfig(
-                system_instruction=system_instruction,
-                max_output_tokens=request.max_tokens,
-                tools=[
-                    genai.types.Tool(
-                        function_declarations=[
-                            genai.types.FunctionDeclaration(
-                                name=tool.name,
-                                description=tool.description,
-                                parameters=cast(genai.types.Schema, tool.parameters),
-                            )
-                            for tool in request.tools
-                        ]
-                    )
-                ] if request.tools else None,
-                automatic_function_calling=genai.types.AutomaticFunctionCallingConfig(
-                    disable=True,
+        try:
+            response = await self.client.aio.models.generate_content(
+                model=request.model,
+                contents=contents,
+                config=genai.types.GenerateContentConfig(
+                    system_instruction=system_instruction,
+                    max_output_tokens=request.max_tokens,
+                    tools=[
+                        genai.types.Tool(
+                            function_declarations=[
+                                genai.types.FunctionDeclaration(
+                                    name=tool.name,
+                                    description=tool.description,
+                                    parameters=cast(genai.types.Schema, tool.parameters),
+                                )
+                                for tool in request.tools
+                            ]
+                        )
+                    ] if request.tools else None,
+                    automatic_function_calling=genai.types.AutomaticFunctionCallingConfig(
+                        disable=True,
+                    ),
                 ),
-            ),
-        )
+            )
+        except Exception:
+            print(
+                f"Gemini request failed. Model={request.model}, User_message={request.messages}"
+            )
+            raise
 
         if not response.candidates:
             raise EmptyResponseError("No candidates returned")
@@ -138,14 +145,14 @@ class GoogleAIProvider(LLMProvider):
         text_parts: list[str] = []
         tool_calls: list[ToolCall] = []
         if candidate.content:
-            for index, part in enumerate(candidate.content.parts or []):
+            for part in candidate.content.parts or []:
                 part_text = getattr(part, "text", None)
                 if part_text and not getattr(part, "thought", False):
                     text_parts.append(part_text)
                 function_call = getattr(part, "function_call", None)
                 if function_call is not None:
                     tool_calls.append(ToolCall(
-                        id=f"call_{index}",
+                        id=f"call_{uuid4().hex}",
                         name=function_call.name,
                         args=dict(function_call.args or {}),
                         thought_signature=getattr(part, "thought_signature", None),
