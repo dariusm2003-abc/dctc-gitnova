@@ -64,7 +64,7 @@ class LLMRequest(BaseModel):
     max_tokens: int | None = None
     tools: tuple[ToolSpec, ...] | None = None
     tool_choice: TOOL_CHOICE | dict[str, Any] | None = None
-    max_tool_choice: int | None = Field(default=None, ge=0, le=8)
+    max_tool_choice: int | None = Field(default=32, ge=0, le=64)
     response_schema: BaseModel | dict[str, Any] | type[BaseModel] | None = None
 
 
