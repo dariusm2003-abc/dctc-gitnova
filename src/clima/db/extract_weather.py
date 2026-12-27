@@ -38,12 +38,13 @@ async def extract_daily_weather(
     *,
     today: date,
     fetch_daily: WeatherFetcher = get_weather_daily,
+    backfill: bool = False,
 ) -> int:
     latest_day = await session.scalar(select(func.max(WeatherRecord.day)))
     yesterday = today - timedelta(days=1)
 
     start_day = INITIAL_DATE
-    if latest_day is not None:
+    if latest_day is not None and not backfill:
         start_day = max(
             INITIAL_DATE,
             latest_day - timedelta(days=REFRESH_DAYS - 1),
@@ -115,12 +116,13 @@ async def extract_hourly_weather(
     *,
     today: date,
     fetch_hourly: HourlyWeatherFetcher = get_weather_hourly,
+    backfill: bool = False,
 ) -> int:
     latest_hour = await session.scalar(select(func.max(WeatherRecordHourly.hour)))
     yesterday = today - timedelta(days=1)
 
     start_day = INITIAL_DATE
-    if latest_hour is not None:
+    if latest_hour is not None and not backfill:
         start_day = max(
             INITIAL_DATE,
             latest_hour.date() - timedelta(days=REFRESH_DAYS - 1),
