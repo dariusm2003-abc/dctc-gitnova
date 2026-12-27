@@ -161,7 +161,7 @@ class OpenAIProvider(LLMProvider):
                         "function": {
                             "name": tool.name,
                             "description": tool.description,
-                            "parameters": tool.description
+                            "parameters": tool.parameters
                         }
                     }
                 )
