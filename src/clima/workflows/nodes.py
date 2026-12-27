@@ -24,6 +24,6 @@ async def weather_agent(state: AgentState) -> dict:
         max_tool_choice=64,
     )
 
-    response = await run_with_tools(llm=llm, request=request)
+    response, _ = await run_with_tools(llm=llm, request=request)
 
     return {"result": response.content}
